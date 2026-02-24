@@ -1,0 +1,48 @@
+name: Build Executables
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  release:
+    types: [ created ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt pyinstaller
+    - name: Build EXE
+      run: pyinstaller --onefile --name mongodb-backup backup_mongo.py
+    - name: Upload Windows EXE
+      uses: actions/upload-artifact@v4
+      with:
+        name: mongodb-backup-windows
+        path: dist/mongodb-backup.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt pyinstaller
+    - name: Build Linux binary
+      run: pyinstaller --onefile --name mongodb-backup backup_mongo.py
+    - name: Upload Linux binary
+      uses: actions/upload-artifact@v4
+      with:
+        name: mongodb-backup-linux
+        path: dist/mongodb-backup
